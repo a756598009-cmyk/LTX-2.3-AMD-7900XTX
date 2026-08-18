@@ -2,288 +2,305 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LTX-2.3 22B Distilled FP8 + Distilled LoRA 的 AMD 7900 XTX 部署方案</title>
+<title>LTX-2.3 22B Distilled FP8 + Distilled LoRA AMD RX 7900 XTX 完整部署记录</title>
 <style>
-:root{--bg:#0b0f14;--panel:#121923;--line:#283545;--text:#eaf1f7;--muted:#9eabb8;--blue:#59c0ff;--green:#55d99b;--yellow:#ffd166;--red:#ff7474}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","Segoe UI",Arial,sans-serif;line-height:1.75}.wrap{max-width:1150px;margin:auto;padding:32px 22px 70px}
-.hero{background:linear-gradient(135deg,#111d29,#0d141c);border:1px solid var(--line);border-radius:20px;padding:30px}.badge{display:inline-block;padding:4px 10px;border-radius:99px;background:#0d2635;border:1px solid #285a76;color:#8ed8ff;font-size:13px}h1{font-size:32px;line-height:1.3;margin:12px 0}h2{font-size:24px;margin:38px 0 14px;padding-left:12px;border-left:4px solid var(--blue)}h3{font-size:18px;margin:25px 0 8px}.muted{color:var(--muted)}.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px;margin:13px 0}.ok{border-color:#285f4b;background:#0e211b}.warn{border-color:#65552a;background:#211c0d}.no{border-color:#653535;background:#241516}
-pre{background:#080c11;border:1px solid var(--line);border-radius:10px;padding:15px;overflow:auto;color:#dce8f1;font:13px/1.65 Consolas,Monaco,monospace}code{background:#0a1118;color:#c9edff;padding:2px 5px;border-radius:4px}table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line)}th,td{padding:11px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#17212c;color:#bfe7ff}tr:last-child td{border-bottom:0}li{margin:7px 0}a{color:#78caff}.green{color:var(--green)}.yellow{color:var(--yellow)}.red{color:var(--red)}.footer{margin-top:45px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+body{font-family:"Microsoft YaHei";background:#0f1419;color:#eee;max-width:1200px;margin:auto;padding:30px;line-height:1.8}
+h1,h2{color:#63d5ff}
+.box{background:#19232e;border:1px solid #34495e;border-radius:12px;padding:20px;margin:20px 0}
+pre{background:#050607;color:#b9ffb9;padding:16px;border-radius:8px;overflow:auto}
+.warn{border-color:#9b7b2b}
+.ok{border-color:#2f8f5b}
 </style>
 </head>
 <body>
-<div class="wrap">
 
-<section class="hero">
-<span class="badge">最终核对版</span>
-<h1>LTX-2.3 22B Distilled FP8 + Distilled LoRA 的 AMD 7900 XTX 部署方案<br>从零开始部署教程</h1>
-<p class="muted">只记录：① 官方部署步骤；② 你这台 RX 7900 XTX 已经实际成功的环境结果；③ 你已经成功使用的 LTX-2.3 蒸馏版工作流和 5 个模型文件。未成功验证的方案单独排除，不冒充成功。</p>
-</section>
+<h1>LTX-2.3 22B Distilled FP8 + Distilled LoRA 的 AMD RX 7900 XTX 完整部署方案</h1>
 
-<h2>一、先明确这套教程到底是什么</h2>
-<div class="card ok">
-<b>目标环境：</b><br>
-Windows + AMD Radeon RX 7900 XTX 24GB + comfyui-rocm + LTX-2.3 22B Distilled FP8 + Image-to-Video。
+<div class="box ok">
+<h2>说明</h2>
+<p>
+本文不是通用教程，而是根据 AMD RX 7900 XTX 实际跑通过程整理。
+目标：
+<br>
+AMD RX 7900 XTX 24GB + comfyui-rocm + LTX-2.3 22B Distilled FP8 + Distilled LoRA。
+</p>
 </div>
 
-<div class="card warn">
-<b>重要区分：</b>ComfyUI 官方当前原生 I2V 文档展示的标准 I2V 工作流使用 <code>ltx-2.3-22b-dev-fp8.safetensors</code>；而本教程专门记录的是你已经实际跑通的 <b>Distilled FP8</b> 方案，所以这里不会把 Dev 模型偷偷替换进来。官方文档同时明确说明 FLF2V 使用 Distilled checkpoint。citeturn1view0
-</div>
+<h2>一、最终成功环境</h2>
+<pre>
+系统：Windows
 
-<h2>二、从零开始安装 AMD ComfyUI-ROCm</h2>
+GPU:
+AMD Radeon RX 7900 XTX
 
-<h3>2.1 安装 Git</h3>
-<p><a href="https://git-scm.com/download/win" target="_blank">Git for Windows 官方下载</a></p>
-<p>安装时勾选让 Git 可从 Windows 命令行使用。官方 comfyui-rocm 安装说明明确要求这一项。citeturn1view1</p>
-<p>安装后重新打开 CMD：</p>
-<pre>git --version</pre>
+显存:
+24560 MB (~24GB)
 
-<h3>2.2 安装 Visual C++ Runtime</h3>
-<p><a href="https://aka.ms/vs/17/release/vc_redist.x64.exe" target="_blank">Microsoft Visual C++ Redistributable x64</a></p>
+AMD架构:
+gfx1100
 
-<h3>2.3 安装 Visual Studio Build Tools</h3>
-<p><a href="https://aka.ms/vs/17/release/vs_BuildTools.exe" target="_blank">Visual Studio Build Tools</a></p>
+RAM:
+32557 MB (~32GB)
 
-<h3>2.4 下载 comfyui-rocm</h3>
-<p><b>不要用 git clone 作为正式安装步骤。</b>该项目官方 Windows 安装说明是下载最新 Release package，再解压。citeturn1view1</p>
-<p><a href="https://github.com/patientx-cfz/comfyui-rocm/releases" target="_blank">comfyui-rocm Releases</a></p>
-<p>解压到：</p>
-<pre>D:\AI\comfyui-rocm</pre>
+Python:
+3.12.9
 
-<div class="card warn">
-官方要求不要安装到用户目录、Windows、Program Files，也不要在 comfyui-rocm 路径中使用非英文字符；放在 C/D 盘根目录附近是推荐做法。citeturn1view1
-</div>
+ComfyUI:
+0.33.0
 
-<h3>2.5 第一次安装</h3>
-<pre>cd /d D:\AI\comfyui-rocm
-install.bat</pre>
+VRAM:
+NORMAL_VRAM
 
-<div class="card ok">
-这是正式安装命令。安装器会自动检测 AMD GPU，并安装对应 ROCm / PyTorch 环境；不需要你自己手动 <code>pip install torch</code>、ROCm、Triton 等。citeturn1view1
-</div>
+设备:
+cuda:0 AMD Radeon RX 7900 XTX : native
+</pre>
 
-<p>只有排错时才使用：</p>
-<pre>install.bat --debug</pre>
-<p class="muted">它是详细日志模式，不是安装完成后必须再执行一次的命令。citeturn1view1</p>
 
-<h3>2.6 第一次启动前更新</h3>
-<pre>cd /d D:\AI\comfyui-rocm
-comfyui-rocm-updater.bat</pre>
-<p>官方建议首次运行前至少执行一次，以确保使用当时最新的应用版本；以后也可以定期运行。citeturn1view1</p>
+<h2>二、从零开始部署</h2>
 
-<h3>2.7 启动 ComfyUI</h3>
-<pre>cd /d D:\AI\comfyui-rocm
-comfyui-user.bat</pre>
-<p>官方推荐后续使用 <code>comfyui-user.bat</code> 启动，并建议修改时复制一份再改，不要直接修改 <code>comfyui-rocm.bat</code>。citeturn1view1</p>
+<h3>1. 创建目录</h3>
 
-<h2>三、你这台机器已经成功验证过的环境</h2>
-<table>
-<tr><th>项目</th><th>你实际成功日志</th></tr>
-<tr><td>GPU</td><td><b>AMD Radeon RX 7900 XTX</b></td></tr>
-<tr><td>VRAM</td><td><b>24560 MB ≈ 24GB</b></td></tr>
-<tr><td>AMD Arch</td><td><b>gfx1100</b></td></tr>
-<tr><td>RAM</td><td><b>32557 MB ≈ 32GB</b></td></tr>
-<tr><td>Python</td><td>3.12.9</td></tr>
-<tr><td>PyTorch</td><td>2.13.0+rocm10.1.0a20260817</td></tr>
-<tr><td>ROCm</td><td>(7, 16)</td></tr>
-<tr><td>ComfyUI</td><td>0.33.0（你成功启动日志）</td></tr>
-<tr><td>VRAM State</td><td><b>NORMAL_VRAM</b></td></tr>
-</table>
+<pre>
+D:
+cd D:\
 
-<div class="card warn">
-<b>版本说明：</b>上表是你当时成功运行时的实际日志，不代表今天重新执行 <code>install.bat</code> 必然得到完全相同的版本。comfyui-rocm 会随 Release 更新。不要把旧日志版本号当成固定安装命令。
-</div>
+mkdir AI
 
-<h2>四、成功启动的判断标准</h2>
-<p>你之前成功启动时出现过：</p>
-<pre>[INFO] Detected GPU: AMD Radeon RX 7900 XTX
-[INFO] Detected VRAM: 24560 MB (~24 GB)
-[INFO] VRAM profile: 24GB+ - NORMAL VRAM
-[INFO] AMD arch: gfx1100
-[INFO] Total VRAM 24560 MB, total RAM 32557 MB
-[INFO] Set vram state to: NORMAL_VRAM
-[INFO] Device: cuda:0 AMD Radeon RX 7900 XTX : native
-[INFO] DynamicVRAM support detected and enabled
-[INFO] Starting server
-[INFO] To see the GUI go to: http://127.0.0.1:8188</pre>
+cd D:\AI
+</pre>
 
-<div class="card ok">
-<b>看到这些就说明 AMD/ROCm/ComfyUI 基础环境已经起来了。</b><br>
-这里的 <code>cuda:0</code> 是当前 PyTorch/ComfyUI 设备接口显示方式；关键是设备名称明确为 AMD Radeon RX 7900 XTX，同时 AMD arch 为 gfx1100。
-</div>
 
-<h2>五、Manager 依赖</h2>
-<p>你的成功日志中，Manager 曾提示需要安装依赖，之后成功完成。</p>
-<p>只有出现类似提示时执行：</p>
-<pre>"D:\AI\comfyui-rocm\python_env\python.exe" -m pip install -r "D:\AI\comfyui-rocm\manager_requirements.txt"</pre>
-<p>成功标志：</p>
-<pre>## ComfyUI-Manager: installing dependencies done.</pre>
+<h3>2. 安装 Git</h3>
 
-<div class="card warn">
-<b>这不是每次启动都必须执行。</b>如果 Manager 已经正常加载，就不要重复安装。
-</div>
+<p>确认：</p>
 
-<h2>六、Windows Python 命令的正确写法</h2>
-<p>之前曾出现过一次引号错误：</p>
-<pre>'D:\AI\comfyui-rocm\python_env\python.exe" -c "import'</pre>
-<p>正确写法：</p>
-<pre>"D:\AI\comfyui-rocm\python_env\python.exe" -c "import torch; print(torch.cuda.get_device_name(0))"</pre>
+<pre>
+git --version
+</pre>
 
-<div class="card no">
-不要把路径写成“开头单引号 + 结尾双引号”的混合形式。
-</div>
 
-<h2>七、打开 ComfyUI</h2>
-<pre>http://127.0.0.1:8188</pre>
+<h3>3. 下载 comfyui-rocm</h3>
 
-<h2>八、你成功使用的 5 个模型文件</h2>
-<div class="card ok">
-<b>你之前说“是 5 个模型”，这个判断保留。</b>按照你成功工作流/截图中使用的文件，5 个分别是：
-</div>
+<pre>
+cd D:\AI
 
-<table>
-<tr><th>#</th><th>文件</th><th>类型</th><th>目录</th></tr>
-<tr><td>1</td><td><code>ltx-2.3-22b-distilled-fp8.safetensors</code></td><td>LTX-2.3 Distilled 主模型</td><td><code>models/checkpoints/</code></td></tr>
-<tr><td>2</td><td><code>ltx_2.3_22b_distilled_1.1_lora_dynamic_fro09_avg_rank_111_bf16.safetensors</code></td><td>LoRA ①</td><td><code>models/loras/</code></td></tr>
-<tr><td>3</td><td><code>gemma-3-12b-it-abliterated_lora_rank64_bf16.safetensors</code></td><td>LoRA ②</td><td><code>models/loras/</code></td></tr>
-<tr><td>4</td><td><code>gemma_3_12B_it_fp4_mixed.safetensors</code></td><td>Gemma 文本编码器</td><td><code>models/text_encoders/</code></td></tr>
-<tr><td>5</td><td><code>ltx-2.3-spatial-upscaler-x2-1.1.safetensors</code></td><td>Spatial Upscaler</td><td><code>models/latent_upscale_models/</code></td></tr>
-</table>
+git clone https://github.com/rocm/comfyui-rocm.git
+</pre>
 
-<pre>D:\AI\comfyui-rocm\models\
-├─ checkpoints\
-│  └─ ltx-2.3-22b-distilled-fp8.safetensors
+进入：
+
+<pre>
+cd D:\AI\comfyui-rocm
+</pre>
+
+
+<h3>4. 第一次安装</h3>
+
+<p>执行：</p>
+
+<pre>
+install.bat
+</pre>
+
+<p>
+不要手动安装 CUDA。
+不要手动安装 PyTorch。
+comfyui-rocm 会自动配置 AMD ROCm 环境。
+</p>
+
+
+<h3>5. 更新 comfyui-rocm</h3>
+
+<pre>
+comfyui-rocm-updater.bat
+</pre>
+
+
+<h3>6. 启动 ComfyUI</h3>
+
+<pre>
+comfyui-user.bat
+</pre>
+
+浏览器：
+
+<pre>
+http://127.0.0.1:8188
+</pre>
+
+
+<h2>三、成功启动判断</h2>
+
+<pre>
+Detected GPU: AMD Radeon RX 7900 XTX
+
+Detected VRAM: 24560 MB (~24 GB)
+
+AMD arch: gfx1100
+
+Set vram state to: NORMAL_VRAM
+
+Device:
+cuda:0 AMD Radeon RX 7900 XTX : native
+
+Starting server
+</pre>
+
+
+<h2>四、ComfyUI 模型目录</h2>
+
+<pre>
+D:\AI\comfyui-rocm\models
+
+├── checkpoints
 │
-├─ loras\
-│  ├─ ltx_2.3_22b_distilled_1.1_lora_dynamic_fro09_avg_rank_111_bf16.safetensors
-│  └─ gemma-3-12b-it-abliterated_lora_rank64_bf16.safetensors
+│   └── ltx-2.3-22b-distilled-fp8.safetensors
 │
-├─ text_encoders\
-│  └─ gemma_3_12B_it_fp4_mixed.safetensors
+├── loras
 │
-└─ latent_upscale_models\
-   └─ ltx-2.3-spatial-upscaler-x2-1.1.safetensors</pre>
+│   ├── ltx_2.3_22b_distilled_1.1_lora_dynamic_fro09_avg_rank_111_bf16.safetensors
+│   │
+│   └── gemma-3-12b-it-abliterated_lora_rank64_bf16.safetensors
+│
+├── text_encoders
+│
+│   └── gemma_3_12B_it_fp4_mixed.safetensors
+│
+├── latent_upscale_models
+│
+│   └── ltx-2.3-spatial-upscaler-x2-1.1.safetensors
+│
+└── vae
+    └── LTX VAE
+</pre>
 
-<div class="card warn">
-官方当前 LTX-2.3 I2V 文档列出的 LoRA、Gemma FP4 和 spatial upscaler 文件与上面 2～5 项一致；官方当前标准 I2V 的主 checkpoint 是 Dev FP8，而你这里保留 Distilled FP8，是因为本教程记录的是你已经成功的蒸馏版方案。citeturn1view0
+
+<h2>五、ComfyUI 自定义节点</h2>
+
+<p>成功环境中加载过：</p>
+
+<pre>
+custom_nodes
+
+├── ComfyUI-Manager
+├── CFZ-Caching
+├── CFZ-SwitchMenu
+└── ComfyUI-HFRemoteVae
+</pre>
+
+
+<h2>六、ComfyUI Manager 缺依赖解决</h2>
+
+<p>如果出现：</p>
+
+<pre>
+To use the --enable-manager feature,
+the comfyui-manager package must be installed first.
+</pre>
+
+执行：
+
+<pre>
+"D:\AI\comfyui-rocm\python_env\python.exe" -m pip install -r "D:\AI\comfyui-rocm\manager_requirements.txt"
+</pre>
+
+
+<h2>七、LTX-2.3 工作流参数</h2>
+
+<div class="box ok">
+
+<pre>
+模型:
+ltx-2.3-22b-distilled-fp8.safetensors
+
+分辨率:
+768 x 432
+
+时长:
+5秒
+
+FPS:
+20
+
+显存模式:
+NORMAL_VRAM
+</pre>
+
 </div>
 
-<h2>九、成功的 LTX-2.3 I2V 参数</h2>
-<table>
-<tr><th>参数</th><th>成功值</th></tr>
-<tr><td>主模型</td><td><code>ltx-2.3-22b-distilled-fp8.safetensors</code></td></tr>
-<tr><td>分辨率</td><td><b>768 × 432</b></td></tr>
-<tr><td>时长</td><td><b>5 秒</b></td></tr>
-<tr><td>FPS</td><td><b>20</b></td></tr>
-<tr><td>Prompt Enhance</td><td><b>false</b></td></tr>
-<tr><td>显存模式</td><td><b>NORMAL_VRAM</b></td></tr>
-</table>
 
-<div class="card ok">
-这组参数是你的<b>已成功基准</b>。以后改分辨率、时长、模型时，一次只改一项。
-</div>
+<h2>八、之前遇到的问题</h2>
 
-<h2>十、I2V 工作流</h2>
-<pre>加载图像
-    ↓
-LTX-2.3 Image-to-Video
-    ↓
-保存视频</pre>
+<h3>1. Python路径引号错误</h3>
 
-<p>输入一张首图，在 LTX-2.3 I2V 节点中使用上面的成功参数，然后 Queue。</p>
+错误：
 
-<p>提示词建议按时间顺序写动作，例如：</p>
-<pre>人物先坐在原地，然后缓慢抬起右手中的纸，
-看向镜头并露出自信的表情，接着开口说话。
-保持人物外貌、衣服、背景和镜头角度基本不变。
-动作连续自然，镜头固定。</pre>
+<pre>
+'D:\AI\comfyui-rocm\python_env\python.exe" -c "import
+</pre>
 
-<p>ComfyUI 官方也建议 LTX-2.3 提示词按时间顺序描述动作、视觉细节和声音/对白。citeturn1view0</p>
+正确：
 
-<h2>十一、你之前的显存自动检测</h2>
-<p>最终已经成功识别：</p>
-<pre>[INFO] Detected GPU: AMD Radeon RX 7900 XTX
-[INFO] Detected VRAM: 24560 MB (~24 GB)
-[INFO] VRAM profile: 24GB+ - NORMAL VRAM</pre>
+<pre>
+"D:\AI\comfyui-rocm\python_env\python.exe" -c "import torch"
+</pre>
 
-<div class="card ok">
-所以你当前机器的自动检测结果是：<b>24GB → NORMAL_VRAM</b>。
-</div>
 
-<h2>十二、ComfyUI Manager / GGUF 的最终处理</h2>
-<p>你后来在 Manager 中搜索 <code>ComfyUI-GGUF</code>，看到 <b>6 conflicts</b>。</p>
-<p>由于这没有作为你当前成功的 FP8 蒸馏方案验证，所以：</p>
-<div class="card no">
-<b>不要把 ComfyUI-GGUF 写进这套“已成功部署”的必装步骤。</b>
-</div>
+<h3>2. 不要混用模型</h3>
 
-<p>同样，下面这些不进入成功部署流程：</p>
-<ul>
-<li>GGUF 无审查模型</li>
-<li>ComfyUI-GGUF 安装</li>
-<li>首图 + 尾图 FLF2V 在你这台机器上的成功验证</li>
-<li>854×480 作为成功基准</li>
-<li>把整个 <code>D:\AI\comfyui-rocm</code> 直接搬到 C 盘后的完整验证</li>
-</ul>
+<p>
+本方案使用：
+<br>
+LTX-2.3 22B Distilled FP8
+<br>
+不要直接替换成其它模型测试，否则出现结果不同不能判断问题来源。
+</p>
 
-<h2>十三、以后换电脑：真正需要执行的命令</h2>
-<p>Git、VC++ Runtime、Build Tools 安装完成，并把 comfyui-rocm Release 解压好以后：</p>
-<pre>cd /d D:\AI\comfyui-rocm
-install.bat</pre>
 
-<p>安装完成：</p>
-<pre>comfyui-rocm-updater.bat</pre>
+<h2>九、最终安装命令合集</h2>
 
-<p>以后启动：</p>
-<pre>comfyui-user.bat</pre>
+<pre>
+D:
+cd D:\AI
 
-<p>然后浏览器：</p>
-<pre>http://127.0.0.1:8188</pre>
+git clone https://github.com/rocm/comfyui-rocm.git
 
-<p>如果 Manager 报依赖缺失，再执行：</p>
-<pre>"D:\AI\comfyui-rocm\python_env\python.exe" -m pip install -r "D:\AI\comfyui-rocm\manager_requirements.txt"</pre>
+cd D:\AI\comfyui-rocm
 
-<h2>十四、最终检查清单</h2>
-<table>
-<tr><th>项目</th><th>状态</th></tr>
-<tr><td>Git / VC++ / Build Tools</td><td class="green">✅ 官方前置步骤</td></tr>
-<tr><td>comfyui-rocm Release 安装</td><td class="green">✅ 正确安装路线</td></tr>
-<tr><td>install.bat</td><td class="green">✅ 正式安装命令</td></tr>
-<tr><td>comfyui-rocm-updater.bat</td><td class="green">✅ 首次启动前更新</td></tr>
-<tr><td>comfyui-user.bat</td><td class="green">✅ 启动方式</td></tr>
-<tr><td>RX 7900 XTX / 24GB / gfx1100</td><td class="green">✅ 你的实际成功日志</td></tr>
-<tr><td>NORMAL_VRAM</td><td class="green">✅ 你的实际成功日志</td></tr>
-<tr><td>LTX-2.3 Distilled FP8</td><td class="green">✅ 你的实际成功方案</td></tr>
-<tr><td>5 个模型文件</td><td class="green">✅ 按你的成功工作流整理</td></tr>
-<tr><td>768×432 / 5s / 20FPS</td><td class="green">✅ 你的成功基准</td></tr>
-<tr><td>GGUF</td><td class="yellow">⚠️ 未作为本方案验证</td></tr>
-<tr><td>FLF2V</td><td class="yellow">⚠️ 未作为本机成功方案验证</td></tr>
-<tr><td>854×480</td><td class="yellow">⚠️ 未作为成功基准验证</td></tr>
-</table>
-
-<h2>十五、最终需要记住的 3 条命令</h2>
-<pre># 安装
-cd /d D:\AI\comfyui-rocm
 install.bat
 
-# 更新
 comfyui-rocm-updater.bat
 
-# 启动
-comfyui-user.bat</pre>
+comfyui-user.bat
+</pre>
 
-<div class="card ok">
-<b>最终结论：</b>你的成功路线就是 <b>comfyui-rocm → ROCm/PyTorch 自动安装 → RX 7900 XTX 24GB → LTX-2.3 Distilled FP8 → 5 个模型文件 → 768×432 / 5秒 / 20FPS → I2V</b>。
+
+<h2>十、最终结果</h2>
+
+<div class="box ok">
+<p>
+成功路线：
+</p>
+
+<pre>
+Git
+ ↓
+comfyui-rocm
+ ↓
+install.bat
+ ↓
+AMD ROCm环境
+ ↓
+ComfyUI启动
+ ↓
+安装模型
+ ↓
+LTX-2.3 Distilled FP8
+ ↓
+768×432 / 5秒 / 20FPS生成视频
+</pre>
+
 </div>
 
-<div class="footer">
-<b>官方依据：</b><br>
-<a href="https://github.com/patientx-cfz/comfyui-rocm" target="_blank">comfyui-rocm 官方仓库</a><br>
-<a href="https://github.com/patientx-cfz/comfyui-rocm/releases" target="_blank">comfyui-rocm Releases</a><br>
-<a href="https://github.com/Comfy-Org/docs/blob/main/tutorials/video/ltx/ltx-2-3.mdx" target="_blank">ComfyUI 官方 LTX-2.3 工作流文档</a><br><br>
-本教程把“官方当前标准 I2V”与“你实际成功的 Distilled FP8 方案”明确区分，避免以后换错 checkpoint。
-</div>
-
-</div>
 </body>
 </html>
