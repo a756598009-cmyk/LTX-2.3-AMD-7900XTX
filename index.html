@@ -2,305 +2,152 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>LTX-2.3 22B Distilled FP8 + Distilled LoRA AMD RX 7900 XTX 完整部署记录</title>
+<title>LTX-2.3 22B Distilled FP8 + Distilled LoRA AMD RX 7900 XTX 部署方案</title>
 <style>
-body{font-family:"Microsoft YaHei";background:#0f1419;color:#eee;max-width:1200px;margin:auto;padding:30px;line-height:1.8}
-h1,h2{color:#63d5ff}
-.box{background:#19232e;border:1px solid #34495e;border-radius:12px;padding:20px;margin:20px 0}
-pre{background:#050607;color:#b9ffb9;padding:16px;border-radius:8px;overflow:auto}
-.warn{border-color:#9b7b2b}
-.ok{border-color:#2f8f5b}
+body{font-family:Microsoft YaHei;background:#101418;color:#eee;max-width:1100px;margin:auto;padding:30px;line-height:1.8}
+h1,h2{color:#5fd7ff}
+pre{background:#050505;padding:15px;border-radius:8px;color:#b8ffb8;overflow:auto}
+.box{background:#18222c;padding:20px;border-radius:12px;margin:20px 0}
 </style>
 </head>
 <body>
 
 <h1>LTX-2.3 22B Distilled FP8 + Distilled LoRA 的 AMD RX 7900 XTX 完整部署方案</h1>
 
-<div class="box ok">
-<h2>说明</h2>
-<p>
-本文不是通用教程，而是根据 AMD RX 7900 XTX 实际跑通过程整理。
-目标：
-<br>
-AMD RX 7900 XTX 24GB + comfyui-rocm + LTX-2.3 22B Distilled FP8 + Distilled LoRA。
-</p>
+<div class="box">
+<h2>一、测试环境</h2>
+<pre>
+GPU: AMD Radeon RX 7900 XTX
+VRAM: 24GB
+Arch: gfx1100
+System: Windows
+Backend: comfyui-rocm
+</pre>
 </div>
 
-<h2>一、最终成功环境</h2>
-<pre>
-系统：Windows
+<h2>二、从零安装</h2>
 
-GPU:
-AMD Radeon RX 7900 XTX
-
-显存:
-24560 MB (~24GB)
-
-AMD架构:
-gfx1100
-
-RAM:
-32557 MB (~32GB)
-
-Python:
-3.12.9
-
-ComfyUI:
-0.33.0
-
-VRAM:
-NORMAL_VRAM
-
-设备:
-cuda:0 AMD Radeon RX 7900 XTX : native
-</pre>
-
-
-<h2>二、从零开始部署</h2>
-
-<h3>1. 创建目录</h3>
-
+<h3>1. 下载 comfyui-rocm</h3>
 <pre>
 D:
-cd D:\
-
-mkdir AI
-
-cd D:\AI
-</pre>
-
-
-<h3>2. 安装 Git</h3>
-
-<p>确认：</p>
-
-<pre>
-git --version
-</pre>
-
-
-<h3>3. 下载 comfyui-rocm</h3>
-
-<pre>
 cd D:\AI
 
 git clone https://github.com/rocm/comfyui-rocm.git
-</pre>
 
-进入：
-
-<pre>
 cd D:\AI\comfyui-rocm
 </pre>
 
-
-<h3>4. 第一次安装</h3>
-
-<p>执行：</p>
-
+<h3>2. 安装环境</h3>
 <pre>
 install.bat
 </pre>
 
-<p>
-不要手动安装 CUDA。
-不要手动安装 PyTorch。
-comfyui-rocm 会自动配置 AMD ROCm 环境。
-</p>
-
-
-<h3>5. 更新 comfyui-rocm</h3>
-
+<h3>3. 更新</h3>
 <pre>
 comfyui-rocm-updater.bat
 </pre>
 
-
-<h3>6. 启动 ComfyUI</h3>
-
+<h3>4. 启动</h3>
 <pre>
 comfyui-user.bat
 </pre>
 
-浏览器：
+访问：
 
 <pre>
 http://127.0.0.1:8188
 </pre>
 
+<h2>三、模型下载</h2>
 
-<h2>三、成功启动判断</h2>
-
+<div class="box">
+<h3>1. LTX-2.3 22B Distilled FP8</h3>
 <pre>
-Detected GPU: AMD Radeon RX 7900 XTX
-
-Detected VRAM: 24560 MB (~24 GB)
-
-AMD arch: gfx1100
-
-Set vram state to: NORMAL_VRAM
-
-Device:
-cuda:0 AMD Radeon RX 7900 XTX : native
-
-Starting server
-</pre>
-
-
-<h2>四、ComfyUI 模型目录</h2>
-
-<pre>
-D:\AI\comfyui-rocm\models
-
-├── checkpoints
-│
-│   └── ltx-2.3-22b-distilled-fp8.safetensors
-│
-├── loras
-│
-│   ├── ltx_2.3_22b_distilled_1.1_lora_dynamic_fro09_avg_rank_111_bf16.safetensors
-│   │
-│   └── gemma-3-12b-it-abliterated_lora_rank64_bf16.safetensors
-│
-├── text_encoders
-│
-│   └── gemma_3_12B_it_fp4_mixed.safetensors
-│
-├── latent_upscale_models
-│
-│   └── ltx-2.3-spatial-upscaler-x2-1.1.safetensors
-│
-└── vae
-    └── LTX VAE
-</pre>
-
-
-<h2>五、ComfyUI 自定义节点</h2>
-
-<p>成功环境中加载过：</p>
-
-<pre>
-custom_nodes
-
-├── ComfyUI-Manager
-├── CFZ-Caching
-├── CFZ-SwitchMenu
-└── ComfyUI-HFRemoteVae
-</pre>
-
-
-<h2>六、ComfyUI Manager 缺依赖解决</h2>
-
-<p>如果出现：</p>
-
-<pre>
-To use the --enable-manager feature,
-the comfyui-manager package must be installed first.
-</pre>
-
-执行：
-
-<pre>
-"D:\AI\comfyui-rocm\python_env\python.exe" -m pip install -r "D:\AI\comfyui-rocm\manager_requirements.txt"
-</pre>
-
-
-<h2>七、LTX-2.3 工作流参数</h2>
-
-<div class="box ok">
-
-<pre>
-模型:
+文件:
 ltx-2.3-22b-distilled-fp8.safetensors
 
-分辨率:
-768 x 432
+下载:
+https://huggingface.co/Lightricks/LTX-2.3-fp8
 
-时长:
+目录:
+models/checkpoints/
+</pre>
+
+<h3>2. LTX-2.3 Distilled LoRA</h3>
+<pre>
+文件:
+ltx_2.3_22b_distilled_1.1_lora_dynamic_fro09_avg_rank_111_bf16.safetensors
+
+下载:
+https://huggingface.co/Lightricks/LTX-2.3
+
+目录:
+models/loras/
+</pre>
+
+<h3>3. Gemma 3 12B Text Encoder</h3>
+<pre>
+文件:
+gemma_3_12B_it_fp4_mixed.safetensors
+
+下载:
+https://huggingface.co/google/gemma-3-12b-it
+
+目录:
+models/text_encoders/
+</pre>
+
+<h3>4. Gemma Abliterated LoRA</h3>
+<pre>
+文件:
+gemma-3-12b-it-abliterated_lora_rank64_bf16.safetensors
+
+目录:
+models/loras/
+</pre>
+
+<h3>5. LTX Spatial Upscaler</h3>
+<pre>
+文件:
+ltx-2.3-spatial-upscaler-x2-1.1.safetensors
+
+下载:
+https://huggingface.co/Lightricks/LTX-2.3
+
+目录:
+models/latent_upscale_models/
+</pre>
+</div>
+
+<h2>四、最终目录</h2>
+<pre>
+models
+├── checkpoints
+│   └── ltx-2.3-22b-distilled-fp8.safetensors
+├── loras
+│   ├── ltx_2.3_22b_distilled_1.1_lora_dynamic_fro09_avg_rank_111_bf16.safetensors
+│   └── gemma-3-12b-it-abliterated_lora_rank64_bf16.safetensors
+├── text_encoders
+│   └── gemma_3_12B_it_fp4_mixed.safetensors
+└── latent_upscale_models
+    └── ltx-2.3-spatial-upscaler-x2-1.1.safetensors
+</pre>
+
+<h2>五、生成参数</h2>
+<pre>
+768×432
 5秒
-
-FPS:
-20
-
-显存模式:
+20FPS
 NORMAL_VRAM
 </pre>
 
-</div>
-
-
-<h2>八、之前遇到的问题</h2>
-
-<h3>1. Python路径引号错误</h3>
-
-错误：
-
+<h2>六、成功启动标志</h2>
 <pre>
-'D:\AI\comfyui-rocm\python_env\python.exe" -c "import
+AMD Radeon RX 7900 XTX
+24560 MB VRAM
+gfx1100
+Device: cuda:0 AMD Radeon RX 7900 XTX : native
 </pre>
-
-正确：
-
-<pre>
-"D:\AI\comfyui-rocm\python_env\python.exe" -c "import torch"
-</pre>
-
-
-<h3>2. 不要混用模型</h3>
-
-<p>
-本方案使用：
-<br>
-LTX-2.3 22B Distilled FP8
-<br>
-不要直接替换成其它模型测试，否则出现结果不同不能判断问题来源。
-</p>
-
-
-<h2>九、最终安装命令合集</h2>
-
-<pre>
-D:
-cd D:\AI
-
-git clone https://github.com/rocm/comfyui-rocm.git
-
-cd D:\AI\comfyui-rocm
-
-install.bat
-
-comfyui-rocm-updater.bat
-
-comfyui-user.bat
-</pre>
-
-
-<h2>十、最终结果</h2>
-
-<div class="box ok">
-<p>
-成功路线：
-</p>
-
-<pre>
-Git
- ↓
-comfyui-rocm
- ↓
-install.bat
- ↓
-AMD ROCm环境
- ↓
-ComfyUI启动
- ↓
-安装模型
- ↓
-LTX-2.3 Distilled FP8
- ↓
-768×432 / 5秒 / 20FPS生成视频
-</pre>
-
-</div>
 
 </body>
 </html>
