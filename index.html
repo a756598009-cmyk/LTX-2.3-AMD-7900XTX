@@ -1,153 +1,25 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<title>LTX-2.3 22B Distilled FP8 + Distilled LoRA AMD RX 7900 XTX 部署方案</title>
-<style>
-body{font-family:Microsoft YaHei;background:#101418;color:#eee;max-width:1100px;margin:auto;padding:30px;line-height:1.8}
-h1,h2{color:#5fd7ff}
-pre{background:#050505;padding:15px;border-radius:8px;color:#b8ffb8;overflow:auto}
-.box{background:#18222c;padding:20px;border-radius:12px;margin:20px 0}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>正在跳转到 GitHub...</title>
+
+    <meta http-equiv="refresh"
+          content="0;url=https://github.com/a756598009-cmyk/LTX-2.3-AMD-7900XTX">
+
+    <script>
+        window.location.replace(
+            "https://github.com/a756598009-cmyk/LTX-2.3-AMD-7900XTX"
+        );
+    </script>
 </head>
 <body>
-
-<h1>LTX-2.3 22B Distilled FP8 + Distilled LoRA 的 AMD RX 7900 XTX 完整部署方案</h1>
-
-<div class="box">
-<h2>一、测试环境</h2>
-<pre>
-GPU: AMD Radeon RX 7900 XTX
-VRAM: 24GB
-Arch: gfx1100
-System: Windows
-Backend: comfyui-rocm
-</pre>
-</div>
-
-<h2>二、从零安装</h2>
-
-<h3>1. 下载 comfyui-rocm</h3>
-<pre>
-D:
-cd D:\AI
-
-git clone https://github.com/rocm/comfyui-rocm.git
-
-cd D:\AI\comfyui-rocm
-</pre>
-
-<h3>2. 安装环境</h3>
-<pre>
-install.bat
-</pre>
-
-<h3>3. 更新</h3>
-<pre>
-comfyui-rocm-updater.bat
-</pre>
-
-<h3>4. 启动</h3>
-<pre>
-comfyui-user.bat
-</pre>
-
-访问：
-
-<pre>
-http://127.0.0.1:8188
-</pre>
-
-<h2>三、模型下载</h2>
-
-<div class="box">
-<h3>1. LTX-2.3 22B Distilled FP8</h3>
-<pre>
-文件:
-ltx-2.3-22b-distilled-fp8.safetensors
-
-下载:
-https://huggingface.co/Lightricks/LTX-2.3-fp8
-
-目录:
-models/checkpoints/
-</pre>
-
-<h3>2. LTX-2.3 Distilled LoRA</h3>
-<pre>
-文件:
-ltx_2.3_22b_distilled_1.1_lora_dynamic_fro09_avg_rank_111_bf16.safetensors
-
-下载:
-https://huggingface.co/Lightricks/LTX-2.3
-
-目录:
-models/loras/
-</pre>
-
-<h3>3. Gemma 3 12B Text Encoder</h3>
-<pre>
-文件:
-gemma_3_12B_it_fp4_mixed.safetensors
-
-下载:
-https://huggingface.co/google/gemma-3-12b-it
-
-目录:
-models/text_encoders/
-</pre>
-
-<h3>4. Gemma Abliterated LoRA</h3>
-<pre>
-文件:
-gemma-3-12b-it-abliterated_lora_rank64_bf16.safetensors
-
-目录:
-models/loras/
-</pre>
-
-<h3>5. LTX Spatial Upscaler</h3>
-<pre>
-文件:
-ltx-2.3-spatial-upscaler-x2-1.1.safetensors
-
-下载:
-https://huggingface.co/Lightricks/LTX-2.3
-
-目录:
-models/latent_upscale_models/
-</pre>
-</div>
-
-<h2>四、最终目录</h2>
-<pre>
-models
-├── checkpoints
-│   └── ltx-2.3-22b-distilled-fp8.safetensors
-├── loras
-│   ├── ltx_2.3_22b_distilled_1.1_lora_dynamic_fro09_avg_rank_111_bf16.safetensors
-│   └── gemma-3-12b-it-abliterated_lora_rank64_bf16.safetensors
-├── text_encoders
-│   └── gemma_3_12B_it_fp4_mixed.safetensors
-└── latent_upscale_models
-    └── ltx-2.3-spatial-upscaler-x2-1.1.safetensors
-</pre>
-
-<h2>五、生成参数</h2>
-<pre>
-768×432
-5秒
-20FPS
-NORMAL_VRAM
-</pre>
-
-<h2>六、成功启动标志</h2>
-<pre>
-AMD Radeon RX 7900 XTX
-24560 MB VRAM
-gfx1100
-Device: cuda:0 AMD Radeon RX 7900 XTX : native
-</pre>
-
+    <p>
+        正在跳转到 GitHub 仓库……
+        <a href="https://github.com/a756598009-cmyk/LTX-2.3-AMD-7900XTX">
+            如果没有自动跳转，请点击这里
+        </a>
+    </p>
 </body>
 </html>
