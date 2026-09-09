@@ -104,6 +104,10 @@ ltx_2.3_22b_distilled_1.1_lora_dynamic_fro09_avg_rank_111_bf16.safetensors
 放置：
 
 ```
+
+下载：
+
+[下载 ltx_2.3_22b_distilled_1.1_lora_dynamic_fro09_avg_rank_111_bf16.safetensors](https://huggingface.co/Comfy-Org/ltx-2.3/resolve/main/split_files/loras/ltx_2.3_22b_distilled_1.1_lora_dynamic_fro09_avg_rank_111_bf16.safetensors)
 D:\AI\comfyui-rocm\models\loras\
 ```
 
@@ -118,6 +122,10 @@ gemma_3_12B_it_fp4_mixed.safetensors
 放置：
 
 ```
+
+下载：
+
+[下载 gemma_3_12B_it_fp4_mixed.safetensors](https://huggingface.co/Comfy-Org/ltx-2/resolve/main/split_files/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors)
 D:\AI\comfyui-rocm\models\text_encoders\
 ```
 
@@ -132,6 +140,10 @@ gemma-3-12b-it-abliterated_lora_rank64_bf16.safetensors
 放置：
 
 ```
+
+下载：
+
+[下载 gemma-3-12b-it-abliterated_lora_rank64_bf16.safetensors](https://huggingface.co/Comfy-Org/ltx-2/resolve/main/split_files/loras/gemma-3-12b-it-abliterated_lora_rank64_bf16.safetensors)
 D:\AI\comfyui-rocm\models\loras\
 ```
 
@@ -146,6 +158,10 @@ ltx-2.3-spatial-upscaler-x2-1.1.safetensors
 放置：
 
 ```
+
+下载：
+
+[下载 ltx-2.3-spatial-upscaler-x2-1.1.safetensors](https://huggingface.co/Lightricks/LTX-2.3/resolve/main/ltx-2.3-spatial-upscaler-x2-1.1.safetensors)
 D:\AI\comfyui-rocm\models\latent_upscale_models\
 ```
 
