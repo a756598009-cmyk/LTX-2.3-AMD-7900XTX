@@ -149,6 +149,47 @@ ltx-2.3-spatial-upscaler-x2-1.1.safetensors
 D:\AI\comfyui-rocm\models\latent_upscale_models\
 ```
 
+### 6. LTX-2.3 IC-LoRA Union Control
+
+文件：
+
+```
+ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors
+```
+
+官方模型：
+
+```text
+https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-Union-Control/resolve/main/ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors
+```
+
+放置：
+
+```
+D:\AI\comfyui-rocm\models\loras\
+```
+
+### 7. MoGe 几何估计模型
+
+文件：
+
+```
+moge_2_vitl_normal_fp16.safetensors
+```
+
+官方模型：
+
+```text
+https://huggingface.co/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_2_vitl_normal_fp16.safetensors
+```
+
+放置：
+
+```
+D:\AI\comfyui-rocm\models\geometry_estimation\
+```
+
+
 ## 五、最终模型目录
 
 ```
@@ -241,3 +282,64 @@ ComfyUI
  ↓
 生成视频
 ```
+
+## 十一、新增模型下载与存放位置
+
+### 1. LTX-2.3 IC-LoRA Union Control
+
+文件：
+
+```text
+ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors
+```
+
+下载：
+
+[LTX-2.3 IC-LoRA Union Control](https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-Union-Control/resolve/main/ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors)
+
+放置：
+
+```text
+D:\AI\comfyui-rocm\models\loras\
+```
+
+### 2. MoGe 几何估计模型
+
+文件：
+
+```text
+moge_2_vitl_normal_fp16.safetensors
+```
+
+下载：
+
+[MoGe](https://huggingface.co/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_2_vitl_normal_fp16.safetensors)
+
+放置：
+
+```text
+D:\AI\comfyui-rocm\models\geometry_estimation\
+```
+
+这两个模型用于 **LTX-2.3 首帧 + 尾帧 + 参考视频** 工作流：
+
+```text
+参考视频
+   ↓
+MoGe
+   ↓
+Depth
+   ↓
+IC-LoRA Union Control
+   ↓
+LTX-2.3
+```
+
+## 十二、LTX-2.3 AMD 7900 XTX 整合包
+
+提供已经整理好的整合包，适用于本方案的 AMD RX 7900 XTX + Windows 环境。
+
+> **整合包下载：** [夸克网盘整合包](https://pan.quark.cn/s/4f5fe995b937?pwd=mATf)  
+> **提取码：** `mATf`
+
+整合包包含本方案所需的 ComfyUI ROCm 环境、相关工作流及模型目录结构，具体以整合包实际内容为准。
